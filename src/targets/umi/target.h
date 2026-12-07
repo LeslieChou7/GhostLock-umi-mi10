@@ -123,7 +123,6 @@
  *     -> depth 0x140+0x10+0x40+0x50+0x10+0x10+0x30+0x190-0x20 = 0x3a0
  *   STAMP_OFF(f) = 0x3a0 - 0x328 + f = 0x78 + f
  */
- */
 #define WAITER_DEPTH                0x328
 #define STAMP_DEPTH                 0x3a0
 #define STAMP_OFF(f)                (STAMP_DEPTH - WAITER_DEPTH + (f))
