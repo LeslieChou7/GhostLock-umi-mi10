@@ -96,4 +96,4 @@ commit_creds:              0xffffff80080ee288
 sysctl_perf_event_paranoid:0xffffff800b20e22c
 ```
 
-来源：`E:\Projects\Mi10Root\work\rom_os107\symbols.txt`（OS1.0.7.0 boot.img kallsyms，139785 符号）。
+来源：OS1.0.7.0 boot.img kallsyms（139785 符号）。

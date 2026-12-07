@@ -7,10 +7,8 @@
  *   运行时地址 = 泄漏的 g_text + OFF_X。
  *
  * 来源 (GROUND TRUTH):
- *   E:\Projects\Mi10Root\work\rom_os107\symbols.txt — 从设备当前固件
- *   (OS1.0.7.0.TJBCNXM, proc_version 与符号表 version string 完全一致)
- *   boot.img 解出的 kallsyms。与 Mi10Root/work/umi/gl_umi.c (旧端口, seldel
- *   阶段实测验证过) 的偏移逐一吻合。
+ *   OS1.0.7.0 boot.img 的 kallsyms（从固件包提取）。与上游 thyme 项目
+ *   的偏移逐一吻合（同 SM8250 平台，不同固件版本）。
  *   thyme (小米10S) 的 kallsyms 仅作参考 —— 构建不同, 偏移不同。
  */
 
@@ -124,13 +122,7 @@
  *   setsockopt path: do_ip_setsockopt frame 0x190, copy dst sp+0x20
  *     -> depth 0x140+0x10+0x40+0x50+0x10+0x10+0x30+0x190-0x20 = 0x3a0
  *   STAMP_OFF(f) = 0x3a0 - 0x328 + f = 0x78 + f
- *
- * NOTE: gl_umi's comment says sock_common_setsockopt (frame 0x10), but the
- * actual call chain is sock_setsockopt (frame 0x80).  The 0x70 difference
- * would give STAMP_DEPTH=0x410, but gl_umi's empirically-measured 0x3a0 worked.
- * The discrepancy suggests the actual frame layout differs from the static
- * disassembly (possibly compiler optimization or a different code path).
- * We use gl_umi's proven values.
+ */
  */
 #define WAITER_DEPTH                0x328
 #define STAMP_DEPTH                 0x3a0

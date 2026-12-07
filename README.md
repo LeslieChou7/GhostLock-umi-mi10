@@ -31,7 +31,7 @@
 - [x] **r2: euid=0**（`*(cur->cred) = &init_cred`）— `r2-verified` ✓
 - [x] **r3: uid=0**（`*(cur->real_cred) = &init_cred`）— `r3-verified` ✓
 
-2026-12-06 验证，boot `7e9f7065`，设备 `1de8e5b0`。
+2026-12-06 验证。
 
 ## 关键符号（OS1.0.7.0 验证）
 
