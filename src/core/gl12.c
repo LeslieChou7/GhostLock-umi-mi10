@@ -825,7 +825,8 @@ static void *w_thr(void *a)
     g_w_returned = 1;
     __sync_synchronize();
 
-    if (!waitms(&g_stamp_go, 5000)) { printf("[!] w_thr: stamp_go timeout\n"); return NULL; }
+    /* no syscall between the requeue and the deliberate stack write */
+    waitv(&g_stamp_go);
     stamp_waiter();
     g_w_stamped = 1;
     __sync_synchronize();
@@ -848,7 +849,7 @@ static void *hb_thr(void *a)
 {
     (void)a;
     g_tid_hb = tid_of();
-    if (!waitms(&g_hb_go, 5000)) { printf("[!] hb_thr: hb_go timeout\n"); return NULL; }
+    waitv(&g_hb_go);
     g_hb_started = 1;
     __sync_synchronize();
     g_hb_ret = lock_pi(&g_fs->Bf);
