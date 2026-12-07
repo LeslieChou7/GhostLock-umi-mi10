@@ -837,7 +837,7 @@ static void *w_thr(void *a)
     g_w_returned = 1;
     __sync_synchronize();
 
-    waitv(&g_stamp_go);
+    if (!waitms(&g_stamp_go, 5000)) { printf("[!] w_thr: stamp_go timeout\n"); return NULL; }
     stamp_waiter();
     g_w_stamped = 1;
     __sync_synchronize();
@@ -860,7 +860,7 @@ static void *hb_thr(void *a)
 {
     (void)a;
     g_tid_hb = tid_of();
-    waitv(&g_hb_go);
+    if (!waitms(&g_hb_go, 5000)) { printf("[!] hb_thr: hb_go timeout\n"); return NULL; }
     g_hb_started = 1;
     __sync_synchronize();
     g_hb_ret = lock_pi(&g_fs->Bf);
@@ -928,12 +928,12 @@ static int run_stage(uint64_t pc, uint64_t right)
     pthread_create(&thT2, NULL, t2_thr, NULL);
     pthread_create(&thHB, NULL, hb_thr, NULL);
 
-    waitv(&g_h_locked);
-    waitv(&g_w_owns_bf);
-    waitv(&g_w_owns_m2);
+    if (!waitms(&g_h_locked, 3000)) { printf("[!] stage: H did not lock L\n"); return 1; }
+    if (!waitms(&g_w_owns_bf, 3000)) { printf("[!] stage: W did not own Bf\n"); return 1; }
+    if (!waitms(&g_w_owns_m2, 3000)) { printf("[!] stage: W did not own M2\n"); return 1; }
 
     g_t2_go = 1; __sync_synchronize();
-    waitv(&g_t2_owns_m1);
+    if (!waitms(&g_t2_owns_m1, 3000)) { printf("[!] stage: T2 did not own M1\n"); return 1; }
     ms(120);
 
     g_t1_go = 1; __sync_synchronize();
@@ -941,7 +941,7 @@ static int run_stage(uint64_t pc, uint64_t right)
     g_h_unlock = 1; __sync_synchronize();
     if (!waitms(&g_t1_owns_l, 3000)) { printf("[!] stage: T1 did not take L\n"); return 1; }
     ms(150);
-    waitv(&g_t1_blocked_m1);
+    if (!waitms(&g_t1_blocked_m1, 3000)) { printf("[!] stage: T1 did not block on M1\n"); return 1; }
     ms(250);
 
     g_w_queued = 1; __sync_synchronize();
@@ -1101,18 +1101,23 @@ int main(int argc, char **argv)
         if (argc > 2) {
             mark("exec-root-cmd");
             printf("[+] exec: %s\n", argv[2]);
+            show_ids("before-fork");
             pid_t pid = fork();
             if (pid == 0) {
                 /* Child: exec via sh -c (handles redirects, pipes, etc.) */
+                show_ids("child");
                 execl("/system/bin/sh", "sh", "-c", argv[2], (char *)NULL);
+                perror("[!] execl failed");
                 _exit(127);
             } else if (pid > 0) {
                 /* Parent: wait for child */
                 int status;
                 waitpid(pid, &status, 0);
                 markf("exec-ret=%d", WEXITSTATUS(status));
+                printf("[+] exec-ret=%d\n", WEXITSTATUS(status));
             } else {
                 mark("fork-failed");
+                perror("[!] fork failed");
             }
         }
 
