@@ -1,0 +1,31 @@
+# GhostLock-umi
+
+build/
+*.o
+*.ko
+*.so
+*.exe
+*.apk
+
+# 设备数据
+*.img
+kallsyms.txt
+kconfig.txt
+boot.img
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.pyc
+.venv/

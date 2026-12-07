@@ -1,0 +1,43 @@
+NOTICE
+=====
+
+GhostLock-umi — CVE-2026-43499 temporary root for Xiaomi 10 (umi)
+
+This project is based on or references the following upstream works:
+
+1. NebuSec/CyberMeowfia (https://github.com/NebuSec/CyberMeowfia)
+   Original CVE-2026-43499 PoC
+   License: Apache-2.0
+
+2. JoinChang/ghostlock-oneplus (https://github.com/JoinChang/ghostlock-oneplus)
+   Main GhostLock implementation for Android (5.10/6.x kernels)
+   License: Apache-2.0
+
+3. Repobor/ghostlock-cve-2026-43499-4.19-thyme (https://github.com/Repobor/ghostlock-cve-2026-43499-4.19-thyme)
+   Xiaomi 10S (thyme) 4.19 port — primary 4.19 adaptation reference
+   License: Apache-2.0
+
+4. yijiacloud/ghostlock-cve-2026-43499-4.19-k40 (https://github.com/yijiacloud/ghostlock-cve-2026-43499-4.19-k40)
+   Redmi K40 4.19 adaptation (LD_PRELOAD based)
+   License: Apache-2.0
+
+The 4.19 kernel adaptation in this project draws from the above references.
+Specific adaptations for Xiaomi 10 (umi / SM8250) include offset extraction,
+stack layout verification, and device-specific testing.
+
+---
+
+DISCLAIMER
+==========
+
+This software is provided for authorized security research and educational
+purposes only. Use on devices you own or are explicitly authorized to modify.
+
+The authors assume no liability for:
+- Device damage, data loss, or warranty voiding
+- Misuse of this software
+- Legal consequences of unauthorized use
+
+The exploit modifies kernel memory and sets SELinux to Permissive.
+Failures may cause kernel panics, reboots, or system instability.
+Back up your data before use.
